@@ -81,6 +81,13 @@ public final class WindowManager {
             logger.error("Invalid frame for \(command.identifier, privacy: .public): \(error)")
             return
         }
+        logger.debug(
+            """
+            add \(command.identifier, privacy: .public): cell x=\(command.x) y=\(command.y) \
+            w=\(command.width) h=\(command.height) grid=\(command.cols)x\(command.rows) \
+            terminal=\(String(describing: terminal.bounds), privacy: .public) \
+            frame=\(String(describing: frame), privacy: .public)
+            """)
 
         lastAddCommands[command.identifier] = command
         startObservers(terminalPid: terminalPid)
