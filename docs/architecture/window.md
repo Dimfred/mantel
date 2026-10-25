@@ -28,4 +28,4 @@ Own all overlay windows: execute commands, keep images placed and z-ordered abov
 
 - Windows never closed: `NSWindow.close()` + re-create with same id crashed in `objc_autoreleasePoolPop`, so `remove` only hides; windows pile up (T013). Likely cause: `isReleasedWhenClosed` defaults to true for code-created windows
 - Terminal observers never stopped, also when its last image is removed or the terminal quits (T014)
-- `ImageWindow` itself is not unit-tested (needs a window server); covered by `docs/CHECKLIST.md`
+- `ImageWindow` itself is not unit-tested (needs a window server); covered by `docs/HUMAN_TODO.md` manual checks

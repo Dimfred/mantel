@@ -14,7 +14,7 @@ Feature: [Z-order](../FEATURES.md#z-order), [Move and resize](../FEATURES.md#mov
 ## Verify
 
 - Unit tests in `Tests/MantelCoreTests/Window/WindowManagerTests.swift`, `Terminal/CellFrameTests.swift`
-- Manual: `docs/CHECKLIST.md` → T005
+- Manual: `docs/HUMAN_TODO.md` → T005
 
 ## Notes
 

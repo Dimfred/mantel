@@ -18,5 +18,5 @@ Tell `WindowManager` when a terminal window moved / resized or another app got f
 
 ## Known gaps
 
-- No unit tests (AX needs a trusted process + real windows); manual checks in `docs/CHECKLIST.md`
+- No unit tests (AX needs a trusted process + real windows); manual checks in `docs/HUMAN_TODO.md`
 - Accessibility denied → images don't follow terminal moves, no user-visible hint besides the log

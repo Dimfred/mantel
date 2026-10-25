@@ -11,7 +11,7 @@ Feature: [Window lifecycle](../FEATURES.md#window-lifecycle)
 ## Verify
 
 - `WindowManagerTests`: remove → `destroy` called, next add → new window
-- Manual (`[?]`, add to `docs/CHECKLIST.md`): script 500 add / remove cycles with the same id against the running daemon, no crash, window count stable
+- Manual (`[?]`, add to `docs/HUMAN_TODO.md`): script 500 add / remove cycles with the same id against the running daemon, no crash, window count stable
 
 ## Notes
 

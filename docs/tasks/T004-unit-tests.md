@@ -19,7 +19,7 @@ Feature: [Commands](../FEATURES.md#commands), [FIFO](../FEATURES.md#fifo), [Plac
 
 ## Notes
 
-- Not unit-tested (need window server / AX trust): `ImageWindow`, `WindowObserver`, `FocusObserver`, `mantel-bin` → `docs/CHECKLIST.md`
+- Not unit-tested (need window server / AX trust): `ImageWindow`, `WindowObserver`, `FocusObserver`, `mantel-bin` → `docs/HUMAN_TODO.md`
 - Writing the FIFO tests surfaced the write race (T010)
 
 ## Commits

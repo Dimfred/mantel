@@ -6,7 +6,7 @@ Format is parsed by tooling and checked by `make docs-lint`:
 
 - Sections: `## Blocked`, `## Later`, `## M<n> <title>` (milestones in execution order)
 - Task line: `- [<s>] T<nnn> <title>` or `- [<s>] T<nnn> [<title>](tasks/T<nnn>-<slug>.md)`, only inside a milestone
-- Status `<s>`: ` ` todo, `x` done, `?` done but needs a manual check (add it to `CHECKLIST.md`), `!` blocked (reason under `## Blocked`, mentioning the id)
+- Status `<s>`: ` ` todo, `x` done, `?` done but needs a manual check (add it to `HUMAN_TODO.md` Manual checks), `!` blocked (reason under `## Blocked`, mentioning the id)
 - Ids: `T` + 3 or more digits, monotonic, never reused; next id = highest in `TASKS.md` + `TASKS-done.md` + 1
 - Task file (`tasks/T<nnn>-<slug>.md`, copy `tasks/TEMPLATE.md`) once a task has AC / notes; one-liners need none. Never moved or renamed, holds no status. Its `Feature:` line links the `FEATURES.md` section(s) (`[..](../FEATURES.md#<anchor>)`, several allowed) or says `none (<why>)` (scaffold, refactor, review fixes, ...)
 - Next task = first `[ ]` in the first milestone that has one

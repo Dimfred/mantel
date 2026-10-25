@@ -49,7 +49,7 @@ Always via make, never raw CLI:
 
 ## Context hygiene
 
-- Docs are the source of truth, not the conversation: `docs/TASKS.md` (task index + status, format in its header), `docs/tasks/` (one file per task with details), `docs/ARCHITECTURE.md` (overview + domain index), `docs/architecture/<domain>.md` (domain details), `docs/FEATURES.md` (what the app is, current target state), `docs/memory/` (decisions, user prefs, `MEMORY.md` index), `docs/HUMAN_TODO.md` (items for the user), `docs/CHECKLIST.md` (manual checks)
+- Docs are the source of truth, not the conversation: `docs/TASKS.md` (task index + status, format in its header), `docs/tasks/` (one file per task with details), `docs/ARCHITECTURE.md` (overview + domain index), `docs/architecture/<domain>.md` (domain details), `docs/FEATURES.md` (what the app is, current target state), `docs/memory/` (decisions, user prefs, `MEMORY.md` index), `docs/HUMAN_TODO.md` (items + manual checks for the user)
 - Keep docs up to date after every task so compaction loses nothing
 - Read only the domains a task touches (code + `docs/architecture/<domain>.md`)
 - Behavior change requested → update `docs/FEATURES.md` first, then plan tasks for it
@@ -75,7 +75,7 @@ Each iteration:
 2. Read its task file (if linked) + `docs/ARCHITECTURE.md` + `docs/architecture/<domain>.md` of touched domains + relevant `docs/memory/` entries + the linked `docs/FEATURES.md` section; read only touched domains
 3. Implement with tests in the mirrored `Tests/MantelCoreTests/` dir
 4. `make check` must be green
-5. Needs visual / manual verification → mark `[?]`, add the checks to `docs/CHECKLIST.md`, move on
+5. Needs visual / manual verification → mark `[?]`, add the checks to `docs/HUMAN_TODO.md` (Manual checks), move on
 6. Update the checkbox in `docs/TASKS.md` (`[x]`), the task file (notes, follow-ups, commit shas), `docs/architecture/<domain>.md` if the design changed (`docs/ARCHITECTURE.md` only if domains or their connections changed), memory if a decision was made
 7. Commit `<type>(<domain>): <what>` (`feat|fix|test|refactor|perf|docs|chore`), `make check` green first, one commit per useful unit, dependency changes in their own `chore(deps): ...` commit, no AI attribution, never push
 8. Blocked (missing tool, new dependency, needs user decision) → add to `Blocked` with reason + one short line to `docs/HUMAN_TODO.md`, continue with the next independent task. Open choice that doesn't need the user → pick a sensible default, log it in `docs/memory/decisions.md`
