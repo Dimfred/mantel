@@ -50,7 +50,7 @@ Always via make, never raw CLI:
 ## Context hygiene
 
 - Docs are the source of truth, not the conversation: `docs/TASKS.md` (task index + status, format in its header), `docs/tasks/` (one file per task with details), `docs/ARCHITECTURE.md` (overview + domain index), `docs/architecture/<domain>.md` (domain details), `docs/FEATURES.md` (what the app is, current target state), `docs/memory/` (decisions, user prefs, `MEMORY.md` index), `docs/HUMAN_TODO.md` (items for the user), `docs/CHECKLIST.md` (manual checks)
-- Auto-compact at 200k (`.claude/settings.json`). Don't compact earlier. Keep docs up to date after every task so compaction loses nothing
+- Keep docs up to date after every task so compaction loses nothing
 - Read only the domains a task touches (code + `docs/architecture/<domain>.md`)
 - Behavior change requested → update `docs/FEATURES.md` first, then plan tasks for it
 - Finished milestones move from `docs/TASKS.md` to `docs/TASKS-done.md`; don't read the archive unless asked
@@ -81,4 +81,3 @@ Each iteration:
 8. Blocked (missing tool, new dependency, needs user decision) → add to `Blocked` with reason + one short line to `docs/HUMAN_TODO.md`, continue with the next independent task. Open choice that doesn't need the user → pick a sensible default, log it in `docs/memory/decisions.md`
 9. Don't stop the loop (delete the cron) until the whole app is done (every `docs/FEATURES.md` item built or parked by the user). All tasks done or only blocked / `[?]` left → plan the next milestone yourself from `make feature-gaps` first, then polish, tests, perf, add it to `docs/TASKS.md`, note it in `docs/HUMAN_TODO.md` for review, start it
 10. Milestone finished and committed → review: run `/code-review` (Skill tool) on the commits since `Last review` in `docs/TASKS.md`. Fix real findings with tests, `make check` green, commit `fix(<domain>): ...`. Findings needing a user decision → `Blocked`. Set `Last review: <sha>` to HEAD, then move the milestone block to the end of `docs/TASKS-done.md` (task files stay where they are)
-11. Milestone finished, reviewed, committed, and context above ~150k → self-compact as the last action of the turn: `nvrr send '/compact<CR>continue<CR>'` (exact string, the only allowed `nvrr` call). Docs must already be up to date. Below that keep going and let auto-compact (200k) handle it
