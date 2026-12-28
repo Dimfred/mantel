@@ -55,7 +55,13 @@ uninstall: ## uninstall binary and launchd service
 
 ################################################################################
 # RELEASE
-release: version-patch release-github release-brew release-commit ## full release: bump + github + brew + commit
+APPLE_TEAM_ID := 4F7WJMS7CZ
+SIGN_IDENTITY := Developer ID Application: Dmitrij Vinokour ($(APPLE_TEAM_ID))
+SIGN_IDENTIFIER := com.dimfred.$(PROJECT_NAME)
+RELEASE_BIN := .build/release/$(PROJECT_NAME)
+NOTARY_ZIP := tmp/$(PROJECT_NAME)-notarize.zip
+
+release:version-patch release-github release-brew release-commit ## full release: bump + github + brew + commit
 
 version-patch: ## bump patch version (0.1.0 -> 0.1.1)
 	@if [ ! -f VERSION ]; then echo "0.1.0" > VERSION; fi; \
@@ -69,11 +75,26 @@ version-patch: ## bump patch version (0.1.0 -> 0.1.1)
 	git commit -m "chore: bump v$$NEW_VERSION"; \
 	echo "Committed version bump"
 
-release-github: build-release
+sign: build-release ## sign the release binary with the Developer ID
+	@set -euo pipefail
+	codesign --force --options runtime --timestamp --identifier "$(SIGN_IDENTIFIER)" --sign "$(SIGN_IDENTITY)" "$(RELEASE_BIN)"
+	codesign --verify --strict --verbose=2 "$(RELEASE_BIN)"
+
+# A bare binary can't be stapled, Gatekeeper looks the ticket up online.
+notarize: sign ## sign + notarize the release binary (Apple ID + app-specific password from the keychain)
+	@set -euo pipefail
+	APPLE_ID=$$(security find-generic-password -s tcg-lightning-apple-id -w)
+	APPLE_PASSWORD=$$(security find-generic-password -s tcg-lightning-apple-password -w)
+	mkdir -p tmp
+	ditto -c -k "$(RELEASE_BIN)" "$(NOTARY_ZIP)"
+	xcrun notarytool submit "$(NOTARY_ZIP)" --apple-id "$$APPLE_ID" --password "$$APPLE_PASSWORD" --team-id "$(APPLE_TEAM_ID)" --wait
+	codesign --verify --strict --check-notarization -R="notarized" --verbose=2 "$(RELEASE_BIN)"
+
+release-github: notarize
 	@VERSION=$$(grep -m1 'version:' Package.swift 2>/dev/null || grep -m1 '"[0-9]\+\.[0-9]\+\.[0-9]\+"' VERSION 2>/dev/null | tr -d '"' || echo "0.1.0"); \
 	if [ -f VERSION ]; then VERSION=$$(cat VERSION); fi; \
 	mkdir -p releases; \
-	cp .build/arm64-apple-macosx/release/$(PROJECT_NAME) "releases/$(PROJECT_NAME)-v$${VERSION}-arm64"; \
+	cp $(RELEASE_BIN) "releases/$(PROJECT_NAME)-v$${VERSION}-arm64"; \
 	echo "Binary copied to releases/"; \
 	if gh release view "v$$VERSION" >/dev/null 2>&1; then \
 		echo "Release v$$VERSION already exists"; \
@@ -89,6 +110,7 @@ release-github: build-release
 		"releases/$(PROJECT_NAME)-v$${VERSION}-arm64" \
 		--title "v$$VERSION" \
 		--notes "$(PROJECT_NAME) v$$VERSION" \
+		--target "$$(git branch --show-current)" \
 		--latest; \
 	echo "Released v$$VERSION"
 

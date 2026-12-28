@@ -11,7 +11,7 @@ class Mantel < Formula
 
   def install
     binary = "mantel-v#{version}-arm64"
-    # ad-hoc signed, not notarized: Gatekeeper refuses to launch it while quarantined
+    # notarized, but a bare binary can't be stapled: while quarantined, Gatekeeper needs to be online to launch it
     if Utils.safe_popen_read("/usr/bin/xattr", binary).include?("com.apple.quarantine")
       system "/usr/bin/xattr", "-d", "com.apple.quarantine", binary
     end

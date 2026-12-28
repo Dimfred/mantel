@@ -24,3 +24,4 @@ User (bits, 2026-10-21): "remember decision points you took, we change that late
 - 2026-10-24 M1 task ids start at T010 (T007–T009 unused)
 - 2026-10-24 Brew: formula + `service do` (user choice). Cask was dropped: brew 7 sandboxes `postflight_steps` → `launchctl bootstrap` fails with error 5, legacy `postflight` is deprecated. Trade-off: `brew uninstall` leaves the agent unless `brew services stop` runs first (caveat says so)
 - 2026-12-28 `CommandSplitter` supports flat commands only, a nested object breaks the command. Why: recovery after a truncated command. Undo: brace depth scanner + another resync rule
+- 2026-12-28 Release binary: Developer ID + hardened runtime + notarized (user choice), same setup as tcg-lightning, shares its `tcg-lightning-apple-*` keychain entries. Why: stable identity, so the Accessibility grant survives upgrades (ad-hoc = new identity per build)
