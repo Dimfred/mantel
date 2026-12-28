@@ -20,7 +20,7 @@ User (bits, 2026-10-21): "remember decision points you took, we change that late
 - 2026-10-24 `add` with `cols` / `rows` ≤ 0 rejected instead of dividing by zero
 - 2026-10-24 Removed unused `setCellSize` / `cellWidth` / `cellHeight` and duplicate `getParentPID` from `WindowManager`
 - 2026-10-24 `FIFO_PATH` → `defaultFifoPath` (lint rule)
-- 2026-10-24 `FifoServerTests` invalid-JSON test sleeps 200ms between writes until T010 fixes the write race
 - 2026-10-24 Old `CONTEXT.md` (socket-era spec) folded into `docs/FEATURES.md` / `docs/ARCHITECTURE.md` and removed; old `CLAUDE.md` features / known issues / TODO moved to docs
 - 2026-10-24 M1 task ids start at T010 (T007–T009 unused)
 - 2026-10-24 Brew: formula + `service do` (user choice). Cask was dropped: brew 7 sandboxes `postflight_steps` → `launchctl bootstrap` fails with error 5, legacy `postflight` is deprecated. Trade-off: `brew uninstall` leaves the agent unless `brew services stop` runs first (caveat says so)
+- 2026-12-28 `CommandSplitter` supports flat commands only, a nested object breaks the command. Why: recovery after a truncated command. Undo: brace depth scanner + another resync rule

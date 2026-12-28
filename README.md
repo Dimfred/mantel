@@ -24,7 +24,7 @@ Grant Accessibility to `mantel` (prompted on first image) so images follow termi
 
 ## Usage
 
-Write one JSON command per write to `/tmp/mantel.fifo`:
+Write JSON commands to `/tmp/mantel.fifo`:
 
 ```bash
 echo '{"action":"add","identifier":"preview","terminal_pid":'$$',"path":"/abs/img.png","x":2,"y":2,"width":40,"height":12,"cols":'$(tput cols)',"rows":'$(tput lines)'}' > /tmp/mantel.fifo

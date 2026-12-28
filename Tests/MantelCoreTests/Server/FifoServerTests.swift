@@ -20,6 +20,8 @@ struct FifoServerTests {
         let target = path
         try await Task.detached {
             let handle = try #require(FileHandle(forWritingAtPath: target))
+            // A lost reader must fail the test with EPIPE, not kill the test runner with SIGPIPE.
+            _ = fcntl(handle.fileDescriptor, F_SETNOSIGPIPE, 1)
             try handle.write(contentsOf: Data(payload.utf8))
             try handle.close()
         }.value
@@ -83,8 +85,6 @@ struct FifoServerTests {
         var iterator = stream.makeAsyncIterator()
 
         try await write("not json")
-        // No ack for a dropped message; back-to-back writes race the reader's close (T010).
-        try await Task.sleep(for: .milliseconds(200))
         try await write(#"{"action":"clear"}"#)
 
         let command = await next(&iterator)
@@ -92,6 +92,97 @@ struct FifoServerTests {
             Issue.record("Expected clear, got \(String(describing: command))")
             return
         }
+    }
+
+    @Test(.timeLimit(.minutes(1))) func burstFromParallelWritersLosesNothing() async throws {
+        let (server, stream) = makeServer()
+        try server.start()
+        defer { server.stop() }
+        var iterator = stream.makeAsyncIterator()
+        let writers = 5
+        let perWriter = 10
+
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for writer in 0..<writers {
+                group.addTask {
+                    for index in 0..<perWriter {
+                        try await write(#"{"action":"show","identifier":"\#(writer)-\#(index)"}"#)
+                    }
+                }
+            }
+            try await group.waitForAll()
+        }
+
+        var received: [String] = []
+        for _ in 0..<(writers * perWriter) {
+            received.append(try #require(identifier(of: await next(&iterator))))
+        }
+        for writer in 0..<writers {
+            let own = received.filter { $0.hasPrefix("\(writer)-") }
+            #expect(own == (0..<perWriter).map { "\(writer)-\($0)" })
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)), arguments: ["", "\n"])
+    func dispatchesEveryCommandOfOneWrite(separator: String) async throws {
+        let (server, stream) = makeServer()
+        try server.start()
+        defer { server.stop() }
+        var iterator = stream.makeAsyncIterator()
+
+        let commands = ["a", "b"].map { #"{"action":"show","identifier":"\#($0)"}"# }
+        try await write(commands.joined(separator: separator))
+
+        #expect(identifier(of: await next(&iterator)) == "a")
+        #expect(identifier(of: await next(&iterator)) == "b")
+    }
+
+    @Test(.timeLimit(.minutes(1))) func recreatesDeletedFifo() async throws {
+        let (server, stream) = makeServer()
+        try server.start()
+        defer { server.stop() }
+        var iterator = stream.makeAsyncIterator()
+
+        #expect(unlink(path) == 0)
+        try #require(try await eventually { isFifo(path) })
+        try await write(#"{"action":"show","identifier":"after"}"#)
+
+        #expect(identifier(of: await next(&iterator)) == "after")
+    }
+
+    @Test func stopReleasesReader() async throws {
+        var server: FifoServer? = makeServer().0
+        weak let released = server
+        try server?.start()
+
+        server?.stop()
+        server = nil
+
+        #expect(try await eventually { released == nil })
+    }
+
+    @Test func secondServerLeavesRunningOneAlone() async throws {
+        let (first, _) = makeServer()
+        let (second, _) = makeServer()
+        try first.start()
+        defer { first.stop() }
+
+        #expect(throws: FifoError.alreadyRunning) {
+            try second.start()
+        }
+        second.stop()
+
+        #expect(isFifo(path))
+    }
+
+    @Test func startReplacesStaleFifo() throws {
+        #expect(mkfifo(path, 0o666) == 0)
+        let (server, _) = makeServer()
+
+        try server.start()
+        server.stop()
+
+        #expect(!FileManager.default.fileExists(atPath: path))
     }
 
     @Test func startReplacesStaleFileAtPath() throws {
@@ -120,6 +211,16 @@ struct FifoServerTests {
             try server.start()
         }
     }
+}
+
+private func eventually(_ condition: () -> Bool) async throws -> Bool {
+    for _ in 0..<200 {
+        if condition() {
+            return true
+        }
+        try await Task.sleep(for: .milliseconds(10))
+    }
+    return condition()
 }
 
 private func isFifo(_ path: String) -> Bool {

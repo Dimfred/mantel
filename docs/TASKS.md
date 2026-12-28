@@ -37,8 +37,8 @@ Not now, don't pick up in the loop.
 
 ## M1 Robustness
 
-- [ ] T010 [FIFO: no lost back-to-back writes](tasks/T010-fifo-write-race.md)
-- [ ] T011 [FIFO lifecycle: deleted FIFO, stop, isRunning race](tasks/T011-fifo-lifecycle.md)
+- [x] T010 [FIFO: no lost back-to-back writes](tasks/T010-fifo-write-race.md)
+- [x] T011 [FIFO lifecycle: deleted FIFO, stop, isRunning race](tasks/T011-fifo-lifecycle.md)
 - [ ] T012 [Terminal lookup: regular windows only](tasks/T012-terminal-layer-filter.md)
 - [ ] T013 [Close removed windows without crash](tasks/T013-window-cleanup.md)
 - [ ] T014 [Stop observers for terminals without images](tasks/T014-observer-cleanup.md)

@@ -17,5 +17,7 @@ Feature: [FIFO](../FEATURES.md#fifo)
 
 - Today: `FileHandle(forReadingAtPath:)` returns nil for a missing path → `continue` → 100% CPU
 - Likely solved together with T010's single `O_RDWR` fd: `stop()` can close the fd / write a wake byte
+- Done: dispatch sources on one serial queue (no loop, no `isRunning`), vnode watch recreates a deleted FIFO
+- Added: `start()` throws `alreadyRunning` if the FIFO has a reader, `stop()` only unlinks its own FIFO (before, running `mantel` twice orphaned the first daemon)
 
 ## Commits

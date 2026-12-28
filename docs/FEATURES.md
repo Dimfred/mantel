@@ -17,7 +17,9 @@ Non-goals: cross-platform, App Store, Sixel / Kitty / iTerm2 protocols (native w
 ### FIFO
 
 - Daemon listens on `/tmp/mantel.fifo`; a stale file there is replaced at start, the FIFO is removed on quit
-- One JSON command per writer (open, write, close), e.g. `echo '{"action":"hide","identifier":"preview"}' > /tmp/mantel.fifo`
+- FIFO deleted while running → recreated
+- A second daemon quits and leaves the running one alone
+- One or more JSON commands per writer, with or without newlines between, e.g. `echo '{"action":"hide","identifier":"preview"}' > /tmp/mantel.fifo`
 - Invalid JSON / unknown action / missing field → logged and skipped, the daemon keeps reading
 - Commands are executed in the order they arrive
 - Several writers in quick succession never lose a command (T010)
