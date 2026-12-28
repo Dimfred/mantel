@@ -1,9 +1,9 @@
 class Mantel < Formula
   desc "Image overlay daemon for terminals"
   homepage "https://github.com/Dimfred/mantel"
-  url "https://github.com/Dimfred/mantel/releases/download/v0.1.3/mantel-v0.1.3-arm64"
-  version "0.1.3"
-  sha256 "c43febae5465be9e9cd5b8e6ba4fa1a294567138bcbaa9461192229cf03858a9"
+  url "https://github.com/Dimfred/mantel/releases/download/v0.1.4/mantel-v0.1.4-arm64"
+  version "0.1.4"
+  sha256 "0b611c0bd49476a4f7250beba716209a95e95f00bb0449dca27242b094d2e40d"
   license "MIT"
 
   depends_on arch: :arm64
